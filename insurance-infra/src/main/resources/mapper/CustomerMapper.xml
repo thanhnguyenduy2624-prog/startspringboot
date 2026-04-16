@@ -9,7 +9,7 @@
         <result property="customerType" column="customer_type"/>
         <result property="fullName"     column="full_name"/>
         <result property="companyName"  column="company_name"/>
-        <result property="dob"          column="dob"/>
+        <result property="dob"          column="dob"          jdbcType="DATE"/>
         <result property="taxCode"      column="tax_code"/>
         <result property="gender"       column="gender"/>
         <result property="identityNo"   column="identity_no"/>
@@ -42,7 +42,7 @@
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO customers (customer_type, full_name, company_name, dob, tax_code,
                                gender, identity_no, phone, email, address, status)
-        VALUES (#{customerType}, #{fullName}, #{companyName}, #{dob}, #{taxCode},
+        VALUES (#{customerType}, #{fullName}, #{companyName}, #{dob,jdbcType=DATE}, #{taxCode},
                 #{gender}, #{identityNo}, #{phone}, #{email}, #{address}, #{status})
     </insert>
 
@@ -51,7 +51,7 @@
         SET customer_type = #{customerType},
             full_name     = #{fullName},
             company_name  = #{companyName},
-            dob           = #{dob},
+            dob           = #{dob,jdbcType=DATE},
             tax_code      = #{taxCode},
             gender        = #{gender},
             identity_no   = #{identityNo},

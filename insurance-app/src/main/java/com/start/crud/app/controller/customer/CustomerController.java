@@ -86,15 +86,19 @@ public class CustomerController {
         return Customer.builder()
                 .customerType(req.getCustomerType())
                 .fullName(req.getFullName())
-                .companyName(req.getCompanyName())
+                .companyName(blankToNull(req.getCompanyName()))
                 .dob(req.getDob())
-                .taxCode(req.getTaxCode())
-                .gender(req.getGender())
-                .identityNo(req.getIdentityNo())
-                .phone(req.getPhone())
-                .email(req.getEmail())
-                .address(req.getAddress())
+                .taxCode(blankToNull(req.getTaxCode()))
+                .gender(blankToNull(req.getGender()))
+                .identityNo(blankToNull(req.getIdentityNo()))
+                .phone(blankToNull(req.getPhone()))
+                .email(blankToNull(req.getEmail()))
+                .address(blankToNull(req.getAddress()))
                 .status(req.getStatus())
                 .build();
+    }
+
+    private String blankToNull(String value) {
+        return (value != null && !value.isBlank()) ? value : null;
     }
 }
