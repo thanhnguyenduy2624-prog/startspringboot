@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.start.crud.infra.persistence.customer.CustomerMapper">
+
+    <resultMap id="CustomerResultMap" type="com.start.crud.infra.persistence.customer.CustomerEntity">
+        <id     property="id"           column="id"/>
+        <result property="customerType" column="customer_type"/>
+        <result property="fullName"     column="full_name"/>
+        <result property="companyName"  column="company_name"/>
+        <result property="dob"          column="dob"/>
+        <result property="taxCode"      column="tax_code"/>
+        <result property="gender"       column="gender"/>
+        <result property="identityNo"   column="identity_no"/>
+        <result property="phone"        column="phone"/>
+        <result property="email"        column="email"/>
+        <result property="address"      column="address"/>
+        <result property="status"       column="status"/>
+    </resultMap>
+
+    <select id="findById" resultMap="CustomerResultMap">
+        SELECT id, customer_type, full_name, company_name, dob, tax_code,
+               gender, identity_no, phone, email, address, status
+        FROM customers
+        WHERE id = #{id}
+    </select>
+
+    <select id="findAll" resultMap="CustomerResultMap">
+        SELECT id, customer_type, full_name, company_name, dob, tax_code,
+               gender, identity_no, phone, email, address, status
+        FROM customers
+        ORDER BY id
+    </select>
+
+    <select id="countByIdentityNo" resultType="int">
+        SELECT COUNT(1)
+        FROM customers
+        WHERE identity_no = #{identityNo}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO customers (customer_type, full_name, company_name, dob, tax_code,
+                               gender, identity_no, phone, email, address, status)
+        VALUES (#{customerType}, #{fullName}, #{companyName}, #{dob}, #{taxCode},
+                #{gender}, #{identityNo}, #{phone}, #{email}, #{address}, #{status})
+    </insert>
+
+    <update id="update">
+        UPDATE customers
+        SET customer_type = #{customerType},
+            full_name     = #{fullName},
+            company_name  = #{companyName},
+            dob           = #{dob},
+            tax_code      = #{taxCode},
+            gender        = #{gender},
+            identity_no   = #{identityNo},
+            phone         = #{phone},
+            email         = #{email},
+            address       = #{address},
+            status        = #{status}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM customers
+        WHERE id = #{id}
+    </delete>
+
+</mapper>

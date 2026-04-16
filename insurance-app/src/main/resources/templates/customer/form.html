@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title th:text="${customer.id != null} ? 'Edit Customer' : 'New Customer'">Customer Form</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<nav class="bg-blue-700 text-white px-6 py-3 flex items-center gap-6 shadow">
+    <span class="font-bold text-lg">Insurance App</span>
+    <a href="/users"     class="hover:underline">Users</a>
+    <a href="/customers" class="hover:underline font-semibold">Customers</a>
+</nav>
+
+<main class="p-6 max-w-2xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-800 mb-6"
+        th:text="${customer.id != null} ? 'Edit Customer' : 'New Customer'">Customer Form</h1>
+
+    <form th:action="${customer.id != null} ? '/customers/' + ${customer.id} : '/customers'"
+          th:method="${customer.id != null} ? 'put' : 'post'"
+          hx-boost="true"
+          hx-target="#customer-table"
+          hx-swap="outerHTML"
+          class="bg-white rounded shadow p-6 grid grid-cols-2 gap-4"
+          x-data="{ type: '[[${customer.customerType}]]' }">
+
+        <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Customer Type</label>
+            <select name="customerType" x-model="type"
+                    class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <option th:each="t : ${customerTypes}"
+                        th:value="${t}" th:text="${t}"
+                        th:selected="${t == customer.customerType}"/>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+            <input type="text" name="fullName" th:value="${customer.fullName}"
+                   class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        </div>
+
+        <div x-show="type === 'CORPORATE'">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Company Name</label>
+            <input type="text" name="companyName" th:value="${customer.companyName}"
+                   class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        </div>
+
+        <div x-show="type === 'INDIVIDUAL'">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Date of Birth</label>
+            <input type="date" name="dob" th:value="${customer.dob}"
+                   class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        </div>
+
+        <div x-show="type === 'INDIVIDUAL'">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Gender</label>
+            <select name="gender"
+                    class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <option value="MALE"   th:selected="${customer.gender == 'MALE'}">Male</option>
+                <option value="FEMALE" th:selected="${customer.gender == 'FEMALE'}">Female</option>
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Identity No</label>
+            <input type="text" name="identityNo" th:value="${customer.identityNo}"
+                   class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Tax Code</label>
+            <input type="text" name="taxCode" th:value="${customer.taxCode}"
+                   class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+            <input type="text" name="phone" th:value="${customer.phone}"
+                   class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <input type="email" name="email" th:value="${customer.email}"
+                   class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"/>
+        </div>
+
+        <div class="col-span-2">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+            <textarea name="address" rows="2"
+                      class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400"
+                      th:text="${customer.address}"></textarea>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+            <select name="status"
+                    class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <option th:each="s : ${statuses}"
+                        th:value="${s}" th:text="${s}"
+                        th:selected="${s == customer.status}"/>
+            </select>
+        </div>
+
+        <div class="col-span-2 flex gap-3 mt-2">
+            <button type="submit"
+                    class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm">
+                Save
+            </button>
+            <a href="/customers"
+               class="bg-gray-200 text-gray-700 px-4 py-2 rounded hover:bg-gray-300 text-sm">
+                Cancel
+            </a>
+        </div>
+    </form>
+</main>
+
+</body>
+</html>

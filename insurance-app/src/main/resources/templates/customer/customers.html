@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Customers — Insurance App</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-gray-100 min-h-screen"
+      x-data="{ drawerOpen: false, toastShow: false, toastMessage: '', toastType: 'success' }"
+      @open-drawer.window="drawerOpen = true"
+      @close-drawer.window="drawerOpen = false"
+      @show-toast.window="toastMessage = $event.detail.message; toastType = $event.detail.type || 'success'; toastShow = true; setTimeout(() => toastShow = false, 3000)">
+
+<!-- ─── Navbar ──────────────────────────────────────────────────────────── -->
+<nav class="bg-blue-700 text-white px-6 py-3 flex items-center gap-6 shadow-md">
+    <span class="font-bold text-lg tracking-wide">Insurance App</span>
+    <a href="/users"     class="text-sm hover:underline">Users</a>
+    <a href="/customers" class="text-sm font-semibold underline underline-offset-2">Customers</a>
+</nav>
+
+<!-- ─── Main ────────────────────────────────────────────────────────────── -->
+<main class="p-6 max-w-7xl mx-auto">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-5">
+        <h1 class="text-2xl font-bold text-gray-800">Customers</h1>
+        <button class="flex items-center gap-1 bg-blue-600 hover:bg-blue-700 text-white text-sm
+                       px-4 py-2 rounded-lg shadow transition"
+                hx-get="/customers/new/form"
+                hx-target="#drawer-form"
+                hx-swap="innerHTML">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round"
+                 d="M12 4v16m8-8H4"/></svg>
+            New Customer
+        </button>
+    </div>
+
+    <!-- Table (HTMX swap target) -->
+    <div th:replace="~{customer/fragments/customer-table :: customerTable}"></div>
+
+</main>
+
+<!-- ─── Drawer overlay ─────────────────────────────────────────────────── -->
+<div x-show="drawerOpen"
+     x-transition:enter="transition ease-out duration-200"
+     x-transition:enter-start="opacity-0"
+     x-transition:enter-end="opacity-100"
+     x-transition:leave="transition ease-in duration-150"
+     x-transition:leave-start="opacity-100"
+     x-transition:leave-end="opacity-0"
+     class="fixed inset-0 bg-black/40 z-40"
+     @click="drawerOpen = false"
+     style="display:none">
+</div>
+
+<!-- ─── Drawer panel ───────────────────────────────────────────────────── -->
+<aside x-show="drawerOpen"
+       x-transition:enter="transition ease-out duration-200"
+       x-transition:enter-start="translate-x-full"
+       x-transition:enter-end="translate-x-0"
+       x-transition:leave="transition ease-in duration-150"
+       x-transition:leave-start="translate-x-0"
+       x-transition:leave-end="translate-x-full"
+       class="fixed right-0 top-0 h-full w-full max-w-lg bg-white shadow-2xl z-50
+              flex flex-col overflow-y-auto"
+       style="display:none">
+
+    <!-- Drawer header -->
+    <div class="flex items-center justify-between px-6 py-4 border-b bg-gray-50">
+        <span class="font-semibold text-gray-700 text-base">Customer</span>
+        <button @click="drawerOpen = false"
+                class="text-gray-400 hover:text-gray-600 transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2"
+                 viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round"
+                 d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+    </div>
+
+    <!-- Drawer body — HTMX loads form here -->
+    <div id="drawer-form" class="flex-1 px-6 py-5"></div>
+
+</aside>
+
+<!-- ─── Toast notification ─────────────────────────────────────────────── -->
+<div x-show="toastShow"
+     x-transition:enter="transition ease-out duration-300"
+     x-transition:enter-start="opacity-0 translate-y-2"
+     x-transition:enter-end="opacity-100 translate-y-0"
+     x-transition:leave="transition ease-in duration-200"
+     x-transition:leave-start="opacity-100 translate-y-0"
+     x-transition:leave-end="opacity-0 translate-y-2"
+     :class="toastType === 'error' ? 'bg-red-600' : 'bg-green-600'"
+     class="fixed bottom-6 right-6 z-[100] flex items-center gap-3 text-white
+            text-sm font-medium px-5 py-3 rounded-xl shadow-lg"
+     style="display:none">
+    <svg class="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2"
+         viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round"
+         d="M5 13l4 4L19 7"/></svg>
+    <span x-text="toastMessage"></span>
+</div>
+
+<script>
+    document.addEventListener('htmx:afterSwap', function (e) {
+        if (e.detail.target.id === 'drawer-form') {
+            window.dispatchEvent(new CustomEvent('open-drawer'));
+        }
+    });
+    document.addEventListener('htmx:afterRequest', function (e) {
+        if (!e.detail.successful) return;
+        var verb = e.detail.requestConfig && e.detail.requestConfig.verb;
+        if (verb === 'post' || verb === 'put') {
+            window.dispatchEvent(new CustomEvent('close-drawer'));
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Lưu thành công!', type: 'success' } }));
+        } else if (verb === 'delete') {
+            window.dispatchEvent(new CustomEvent('show-toast', { detail: { message: 'Xóa thành công!', type: 'success' } }));
+        }
+    });
+</script>
+</body>
+</html>

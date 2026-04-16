@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+
+<form th:fragment="userForm"
+      th:attr="hx-post=${user.id == null ? '/users' : null},
+               hx-put=${user.id != null ? '/users/' + user.id : null}"
+      hx-target="#user-table"
+      hx-swap="outerHTML"
+      class="flex flex-col gap-4">
+
+    <!-- Drawer title (swap via out-of-band or just use text) -->
+    <p class="text-base font-semibold text-gray-700 -mt-1 mb-1"
+       th:text="${user.id != null} ? 'Edit User' : 'Add User'"></p>
+
+    <!-- Username -->
+    <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">
+            Username <span class="text-red-500">*</span>
+        </label>
+        <input type="text" name="username" th:value="${user.username}"
+               autocomplete="off"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                      focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+               required/>
+    </div>
+
+    <!-- Full Name -->
+    <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Full Name</label>
+        <input type="text" name="fullName" th:value="${user.fullName}"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                      focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"/>
+    </div>
+
+    <!-- Email -->
+    <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Email</label>
+        <input type="email" name="email" th:value="${user.email}"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                      focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"/>
+    </div>
+
+    <!-- Phone -->
+    <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Phone</label>
+        <input type="text" name="phone" th:value="${user.phone}"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                      focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"/>
+    </div>
+
+    <!-- Password (create only) -->
+    <div th:if="${user.id == null}">
+        <label class="block text-xs font-medium text-gray-600 mb-1">
+            Password <span class="text-red-500">*</span>
+        </label>
+        <input type="password" name="passwordHash"
+               autocomplete="new-password"
+               class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                      focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+               required/>
+    </div>
+
+    <!-- Status -->
+    <div>
+        <label class="block text-xs font-medium text-gray-600 mb-1">Status</label>
+        <select name="status"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm
+                       focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent bg-white">
+            <option th:each="s : ${statuses}"
+                    th:value="${s}"
+                    th:text="${s}"
+                    th:selected="${s == user.status}"/>
+        </select>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-3 pt-2 border-t mt-2">
+        <button type="submit"
+                class="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium
+                       py-2 rounded-lg transition shadow-sm">
+            Save
+        </button>
+        <button type="button"
+                @click="window.dispatchEvent(new CustomEvent('close-drawer'))"
+                class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium
+                       py-2 rounded-lg transition">
+            Cancel
+        </button>
+    </div>
+
+</form>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Users</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<nav class="bg-blue-700 text-white px-6 py-3 flex items-center gap-6 shadow">
+    <span class="font-bold text-lg">Insurance App</span>
+    <a href="/users"     class="hover:underline font-semibold">Users</a>
+    <a href="/customers" class="hover:underline">Customers</a>
+</nav>
+
+<main class="p-6">
+    <div class="flex items-center justify-between mb-4">
+        <h1 class="text-2xl font-bold text-gray-800">Users</h1>
+        <a href="/users/new"
+           class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 text-sm">
+            + New User
+        </a>
+    </div>
+
+    <!-- Table fragment — HTMX target -->
+    <div id="user-table">
+        <div th:replace="~{user/fragments/table :: userTable}"></div>
+    </div>
+</main>
+
+</body>
+</html>

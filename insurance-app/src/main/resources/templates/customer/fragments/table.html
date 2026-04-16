@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<body>
+
+<div th:fragment="customerTable" id="customer-table">
+    <table class="w-full text-sm bg-white rounded shadow overflow-hidden">
+        <thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+        <tr>
+            <th class="px-4 py-3 text-left">ID</th>
+            <th class="px-4 py-3 text-left">Type</th>
+            <th class="px-4 py-3 text-left">Full Name</th>
+            <th class="px-4 py-3 text-left">Identity No</th>
+            <th class="px-4 py-3 text-left">Phone</th>
+            <th class="px-4 py-3 text-left">Email</th>
+            <th class="px-4 py-3 text-left">Status</th>
+            <th class="px-4 py-3 text-left">Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="customer : ${customers}"
+            class="border-t hover:bg-gray-50">
+            <td class="px-4 py-3" th:text="${customer.id}"></td>
+            <td class="px-4 py-3">
+                <span th:text="${customer.customerType}"
+                      th:classappend="${customer.customerType.name() == 'CORPORATE'} ? 'bg-purple-100 text-purple-700' : 'bg-blue-100 text-blue-700'"
+                      class="px-2 py-0.5 rounded text-xs font-semibold"></span>
+            </td>
+            <td class="px-4 py-3" th:text="${customer.fullName}"></td>
+            <td class="px-4 py-3" th:text="${customer.identityNo}"></td>
+            <td class="px-4 py-3" th:text="${customer.phone}"></td>
+            <td class="px-4 py-3" th:text="${customer.email}"></td>
+            <td class="px-4 py-3">
+                <span th:text="${customer.status}"
+                      th:classappend="${customer.status.name() == 'ACTIVE'} ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'"
+                      class="px-2 py-0.5 rounded text-xs font-semibold"></span>
+            </td>
+            <td class="px-4 py-3 flex gap-2">
+                <a th:href="@{/customers/{id}/edit(id=${customer.id})}"
+                   class="text-blue-600 hover:underline text-xs">Edit</a>
+                <button th:attr="hx-delete='/customers/' + ${customer.id}"
+                        hx-target="#customer-table"
+                        hx-swap="outerHTML"
+                        hx-confirm="Delete this customer?"
+                        class="text-red-500 hover:underline text-xs">Delete</button>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(customers)}">
+            <td colspan="8" class="px-4 py-6 text-center text-gray-400">No customers found.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>
