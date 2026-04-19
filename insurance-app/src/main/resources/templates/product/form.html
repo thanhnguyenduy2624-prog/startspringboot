@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link th:href="@{/css/product/form.css}" rel="stylesheet"/>
+
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+</head>
+
+<body class="bg-gray-50">
+
+<div th:fragment="product_form" class="p-6 page-container" x-data="productForm()">
+
+    <!-- HEADER -->
+    <div class="page-header">
+        <h2 class="text-2xl font-bold">Create Product</h2>
+        <span class="badge">Insurance Product</span>
+    </div>
+
+    <form th:action="@{/products}" method="post" class="space-y-6">
+
+        <!-- BASIC -->
+        <div class="card">
+            <div class="section-title">Basic Information</div>
+
+            <div class="form-grid form-grid-2">
+                <input name="name" placeholder="Product Name" class="input"/>
+                <input name="code" placeholder="Product Code" class="input"/>
+            </div>
+
+            <select name="type" x-model="type" class="input mt-2">
+                <option value="LIFE">Life Insurance</option>
+                <option value="HEALTH">Health Insurance</option>
+                <option value="VEHICLE">Vehicle Insurance</option>
+            </select>
+
+            <textarea name="description" placeholder="Description" class="input mt-2"></textarea>
+        </div>
+
+        <!-- PRICING -->
+        <div class="card">
+            <div class="section-title">Pricing</div>
+
+            <div class="form-grid form-grid-2">
+                <input name="basePrice" type="number" placeholder="Base Price" class="input"/>
+                <input name="minPremium" type="number" placeholder="Min Premium" class="input"/>
+                <input name="maxPremium" type="number" placeholder="Max Premium" class="input"/>
+            </div>
+        </div>
+
+        <!-- RULE -->
+        <div class="card">
+            <div class="section-title">Eligibility Rules</div>
+
+            <div class="form-grid form-grid-2">
+                <input name="ageMin" type="number" placeholder="Min Age" class="input"/>
+                <input name="ageMax" type="number" placeholder="Max Age" class="input"/>
+            </div>
+
+            <select name="gender" class="input mt-2">
+                <option value="ALL">All</option>
+                <option value="MALE">Male</option>
+                <option value="FEMALE">Female</option>
+            </select>
+        </div>
+
+        <!-- COVERAGE -->
+        <div class="card">
+            <div class="section-title">Coverage</div>
+
+            <div class="form-grid form-grid-2">
+                <input name="coverageAmount" type="number" placeholder="Coverage Amount" class="input"/>
+                <input name="duration" type="number" placeholder="Duration (months)" class="input"/>
+            </div>
+        </div>
+
+        <!-- RIDERS -->
+        <div class="card">
+            <div class="section-title">Riders (Add-ons)</div>
+
+            <template x-for="(rider, index) in riders" :key="index">
+                <div class="rider-row mb-2">
+                    <input :name="'riders['+index+'].name'" class="input" placeholder="Rider name"/>
+                    <input :name="'riders['+index+'].price'" class="input" type="number" placeholder="Price"/>
+                    <span @click="removeRider(index)" class="btn-danger">✕</span>
+                </div>
+            </template>
+
+            <button type="button" @click="addRider()" class="text-blue-600">
+                + Add Rider
+            </button>
+        </div>
+
+        <!-- VEHICLE -->
+        <div class="card" x-show="type === 'VEHICLE'">
+            <div class="section-title">Vehicle Info</div>
+
+            <div class="form-grid form-grid-2">
+                <input name="vehicleType" placeholder="Car / Bike" class="input"/>
+                <input name="engineCapacity" placeholder="Engine CC" class="input"/>
+            </div>
+        </div>
+
+        <!-- STATUS -->
+        <div class="card">
+            <div class="section-title">Status</div>
+
+            <select name="status" class="input">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+            </select>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="text-right">
+            <button type="submit" class="btn-primary">
+                Save Product
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+<script th:src="@{/js/product/form.js}" defer></script>
+
+</body>
+</html>

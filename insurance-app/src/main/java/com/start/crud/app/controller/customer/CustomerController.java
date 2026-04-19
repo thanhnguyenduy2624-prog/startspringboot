@@ -37,7 +37,7 @@ public class CustomerController {
         model.addAttribute("customer", new CustomerResponse());
         model.addAttribute("customerTypes", CustomerType.values());
         model.addAttribute("statuses", CustomerStatus.values());
-        return Mono.just("customer/fragments/customer-form :: customerForm");
+        return Mono.just("static/js/customer/fragments/customer-form :: customerForm");
     }
 
     @GetMapping("/{id}/form")
@@ -79,7 +79,7 @@ public class CustomerController {
                 .map(CustomerResponse::from)
                 .collectList()
                 .doOnNext(list -> model.addAttribute("customers", list))
-                .thenReturn("customer/fragments/customer-table :: customerTable");
+                .thenReturn("static/js/customer/fragments/customer-table :: customerTable");
     }
 
     private Customer toCustomer(CustomerRequest req) {
